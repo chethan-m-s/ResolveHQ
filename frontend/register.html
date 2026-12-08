@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — ResolveHQ</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">RH</div>
+        <div>
+          <h1 class="brand-name">ResolveHQ</h1>
+          <p class="brand-tagline">Report. Track. Resolve.</p>
+        </div>
+      </div>
+
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Start reporting and tracking incidents in seconds.</p>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full name</label>
+          <input
+            class="form-control"
+            type="text"
+            id="full_name"
+            name="full_name"
+            placeholder="Alex Rivera"
+            minlength="2"
+            maxlength="120"
+            required
+            autocomplete="name"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input
+            class="form-control"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@example.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password (min 8 characters)</label>
+          <input
+            class="form-control"
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Create a strong password"
+            minlength="8"
+            maxlength="128"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+
+        <button id="register-submit" type="submit" class="btn btn-primary" style="width: 100%;">
+          Create account
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a href="/">Sign in</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ResolveHQ</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-mark">RH</div>
+          <div>
+            <h1 class="brand-name">ResolveHQ</h1>
+            <p class="brand-tagline">Report. Track. Resolve.</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Incident filters">
+          <button type="button" class="nav-item active" data-status-filter="">
+            <span>All Incidents</span>
+            <span id="nav-count-all" class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item" data-status-filter="OPEN">
+            <span>Open</span>
+            <span id="nav-count-open" class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item" data-status-filter="IN_PROGRESS">
+            <span>In Progress</span>
+            <span id="nav-count-progress" class="nav-count">0</span>
+          </button>
+          <button type="button" class="nav-item" data-status-filter="RESOLVED">
+            <span>Resolved</span>
+            <span id="nav-count-resolved" class="nav-count">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span id="user-name" class="user-pill-name">Loading...</span>
+          <span id="user-email" class="user-pill-email"></span>
+        </div>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-sm">
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" type="button" class="btn btn-secondary btn-sm mobile-menu-btn">
+            Menu
+          </button>
+          <div>
+            <h2 class="page-title">Incident Dashboard</h2>
+            <p class="page-subtitle">Track, prioritize, and resolve your reported incidents.</p>
+          </div>
+        </div>
+
+        <button id="new-incident-btn" type="button" class="btn btn-primary">
+          + Report Incident
+        </button>
+      </header>
+
+      <main class="content">
+        <div id="dashboard-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Summary Cards -->
+        <section class="stats-grid" aria-label="Incident summary">
+          <article class="stat-card">
+            <div class="stat-label">Total Incidents</div>
+            <div id="stat-total" class="stat-value">0</div>
+          </article>
+          <article class="stat-card stat-open">
+            <div class="stat-label">Open</div>
+            <div id="stat-open" class="stat-value">0</div>
+          </article>
+          <article class="stat-card stat-progress">
+            <div class="stat-label">In Progress</div>
+            <div id="stat-progress" class="stat-value">0</div>
+          </article>
+          <article class="stat-card stat-resolved">
+            <div class="stat-label">Resolved</div>
+            <div id="stat-resolved" class="stat-value">0</div>
+          </article>
+        </section>
+
+        <!-- Severity Breakdown Indicators -->
+        <section class="severity-strip" aria-label="Severity breakdown">
+          <span class="severity-strip-title">Breakdown by Severity</span>
+          <div class="severity-counters">
+            <span class="severity-chip badge-sev-CRITICAL"><span class="sev-dot"></span>Critical: <strong id="sev-count-CRITICAL">0</strong></span>
+            <span class="severity-chip badge-sev-HIGH"><span class="sev-dot"></span>High: <strong id="sev-count-HIGH">0</strong></span>
+            <span class="severity-chip badge-sev-MEDIUM"><span class="sev-dot"></span>Medium: <strong id="sev-count-MEDIUM">0</strong></span>
+            <span class="severity-chip badge-sev-LOW"><span class="sev-dot"></span>Low: <strong id="sev-count-LOW">0</strong></span>
+          </div>
+        </section>
+
+        <!-- Incidents List -->
+        <section class="panel" aria-label="Incidents list">
+          <div class="panel-toolbar">
+            <div class="filter-controls">
+              <input
+                id="filter-search"
+                type="search"
+                class="form-control search-input"
+                placeholder="Search title or description..."
+              />
+              <select id="filter-status" class="form-control" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolved</option>
+              </select>
+              <select id="filter-severity" class="form-control" aria-label="Filter by severity">
+                <option value="">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="LOW">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="table-wrap" class="table-wrap">
+            <table class="incidents-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Incident</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Last Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="incidents-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="empty-state" class="empty-state hidden">
+            <h3>No incidents found</h3>
+            <p>Report a new incident or adjust your active filters.</p>
+            <button id="empty-new-btn" type="button" class="btn btn-primary btn-sm">
+              + Report Incident
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create / Edit Incident Modal -->
+  <div id="incident-form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="form-modal-title" class="modal-title">Report New Incident</h3>
+        <button id="form-modal-close" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <form id="incident-form">
+        <div class="modal-body">
+          <div id="form-modal-error" class="alert hidden" role="alert"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="incident-title">Title</label>
+            <input
+              id="incident-title"
+              type="text"
+              class="form-control"
+              placeholder="e.g., Checkout API returning 502 errors"
+              minlength="3"
+              maxlength="200"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="incident-description">Description</label>
+            <textarea
+              id="incident-description"
+              class="form-control"
+              placeholder="Describe the impact, symptoms, and reproduction steps..."
+              minlength="5"
+              maxlength="5000"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="incident-severity">Severity</label>
+            <select id="incident-severity" class="form-control" required>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM" selected>MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+          </div>
+
+          <div id="form-status-group" class="form-group hidden">
+            <label class="form-label" for="incident-status">Status</label>
+            <select id="incident-status" class="form-control">
+              <option value="OPEN">OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="form-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+          <button id="form-save-btn" type="submit" class="btn btn-primary">Save Incident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Incident Detail Modal -->
+  <div id="incident-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="detail-modal-title" class="modal-title">Incident Details</h3>
+        <button id="detail-modal-close" type="button" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="detail-modal-error" class="alert hidden" role="alert"></div>
+
+        <div id="detail-badges" class="detail-meta"></div>
+        <div id="detail-description" class="detail-description"></div>
+
+        <div class="detail-timestamps">
+          <div><strong>Created:</strong> <span id="detail-created"></span></div>
+          <div><strong>Updated:</strong> <span id="detail-updated"></span></div>
+        </div>
+
+        <div class="detail-status-bar">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <label class="form-label" for="detail-status-select" style="margin: 0;">Status:</label>
+            <select id="detail-status-select" class="form-control" style="width: auto; padding: 0.4rem 0.65rem;">
+              <option value="OPEN">OPEN</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+            <button id="detail-status-btn" type="button" class="btn btn-primary btn-sm">Update Status</button>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="detail-edit-btn" type="button" class="btn btn-secondary btn-sm">Edit</button>
+            <button id="detail-delete-btn" type="button" class="btn btn-danger btn-sm">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/dashboard.js"></script>
+</body>
+</html>
