@@ -176,8 +176,9 @@ pytest -v
 
 ## Screenshots
 
-> Add screenshots of your running UI here before showcasing in your portfolio.
+### Login & Registration
+![Login & Registration](screenshots/login.png)
 
-- **Login & Registration:** `docs/screenshots/login.png` *(placeholder)*
-- **Dashboard Overview:** `docs/screenshots/dashboard.png` *(placeholder)*
-- **Incident Detail & Status Transition:** `docs/screenshots/incident-detail.png` *(placeholder)*
+### Dashboard Overview
+![Dashboard Overview](screenshots/dashboard.png)
+<!-- - **Incident Detail & Status Transition:** `docs/screenshots/incident-detail.png` *(placeholder)* -->
